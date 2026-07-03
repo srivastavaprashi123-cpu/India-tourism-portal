@@ -1,0 +1,141 @@
+{
+  "entities": {
+    "CustomDestination": {
+      "title": "CustomDestination",
+      "description": "An explorer-registered landmark or destination.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier of the destination."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the destination."
+        },
+        "state": {
+          "type": "string",
+          "description": "State where located."
+        },
+        "city": {
+          "type": "string",
+          "description": "City where located."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the place.",
+          "enum": ["heritage", "nature", "spiritual", "beach", "adventure"]
+        },
+        "popularity": {
+          "type": "number",
+          "description": "Popularity score."
+        },
+        "popularityText": {
+          "type": "string",
+          "description": "Popularity label text."
+        },
+        "history": {
+          "type": "string",
+          "description": "History of the monument/landmark."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the landmark."
+        },
+        "mainImage": {
+          "type": "string",
+          "description": "URL of main image."
+        },
+        "bannerImage": {
+          "type": "string",
+          "description": "URL of banner image."
+        },
+        "highlights": {
+          "type": "array",
+          "description": "List of core highlights."
+        },
+        "virtualSpots": {
+          "type": "array",
+          "description": "List of interactive hot spots for virtual tour."
+        },
+        "bestTimeToVisit": {
+          "type": "string",
+          "description": "Best time of year to visit."
+        },
+        "entryFee": {
+          "type": "string",
+          "description": "Details about entry ticket pricing."
+        },
+        "howToReach": {
+          "type": "string",
+          "description": "Transport/travel advice."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when this destination record was generated."
+        }
+      },
+      "required": ["id", "name", "state", "city", "category", "description", "mainImage"]
+    },
+    "CustomReview": {
+      "title": "CustomReview",
+      "description": "A user-submitted review for a specific destination.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique review identifier."
+        },
+        "destinationId": {
+          "type": "string",
+          "description": "Foreign key reference linking to the associated destination."
+        },
+        "userName": {
+          "type": "string",
+          "description": "Author display name."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Rating score from 1 to 5."
+        },
+        "comment": {
+          "type": "string",
+          "description": "The description body text of the review."
+        },
+        "date": {
+          "type": "string",
+          "description": "Submission date string."
+        },
+        "likes": {
+          "type": "number",
+          "description": "The number of likes this comment received."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional associated photo URL."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fristore write creation timestamp."
+        }
+      },
+      "required": ["id", "destinationId", "userName", "rating", "comment", "date", "likes"]
+    }
+  },
+  "firestore": {
+    "/custom_destinations/{destinationId}": {
+      "schema": {
+        "$ref": "#/entities/CustomDestination"
+      },
+      "description": "Allows any registered community explorer to publicize a beautiful place/landmark for all visitors."
+    },
+    "/custom_reviews/{reviewId}": {
+      "schema": {
+        "$ref": "#/entities/CustomReview"
+      },
+      "description": "Allows community comments, feedback, and reviews on any preloaded or custom destinations."
+    }
+  }
+}

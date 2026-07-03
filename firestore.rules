@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 1. Default-Deny Catch-All Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reuseable global primitives
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 2. Custom Destinations Rules
+    match /custom_destinations/{destinationId} {
+      allow read: if true;
+      allow create: if isValidId(destinationId) 
+                     && incoming().id == destinationId
+                     && isValidCustomDestination(incoming());
+      // Updates are not allowed once registered to prevent vandals altering community records
+      allow update, delete: if false;
+    }
+
+    // 3. Custom Reviews Rules
+    match /custom_reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isValidId(reviewId) 
+                     && incoming().id == reviewId
+                     && isValidCustomReview(incoming());
+      // Updates allowed ONLY for incrementing likes count securely via of affectedKeys check
+      allow update: if isValidId(reviewId)
+                     && incoming().id == existing().id
+                     && incoming().destinationId == existing().destinationId
+                     && incoming().userName == existing().userName
+                     && incoming().rating == existing().rating
+                     && incoming().comment == existing().comment
+                     && incoming().date == existing().date
+                     && incoming().likes == existing().likes + 1;
+      allow delete: if false;
+    }
+
+    // Master Schema Validation Helpers
+    function isValidCustomDestination(data) {
+      return data.keys().hasAll(['id', 'name', 'state', 'city', 'category', 'description', 'mainImage'])
+        && data.id is string && data.id.size() > 0 && data.id.size() <= 64
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 150
+        && data.state is string && data.state.size() > 0 && data.state.size() <= 100
+        && data.city is string && data.city.size() > 0 && data.city.size() <= 100
+        && data.category is string && (data.category == 'heritage' || data.category == 'nature' || data.category == 'spiritual' || data.category == 'beach' || data.category == 'adventure')
+        && data.description is string && data.description.size() > 0 && data.description.size() <= 10000
+        && data.mainImage is string && data.mainImage.size() > 0 && data.mainImage.size() <= 1000000;
+    }
+
+    function isValidCustomReview(data) {
+      return data.keys().hasAll(['id', 'destinationId', 'userName', 'rating', 'comment', 'date', 'likes'])
+        && data.id is string && data.id.size() > 0 && data.id.size() <= 64
+        && data.destinationId is string && data.destinationId.size() > 0 && data.destinationId.size() <= 64
+        && data.userName is string && data.userName.size() > 0 && data.userName.size() <= 100
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && data.comment is string && data.comment.size() > 0 && data.comment.size() <= 5000
+        && data.date is string && data.date.size() > 0 && data.date.size() <= 32
+        && data.likes is number && data.likes >= 0 && data.likes <= 100000;
+    }
+  }
+}

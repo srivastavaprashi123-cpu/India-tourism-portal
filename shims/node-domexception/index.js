@@ -1,0 +1,10 @@
+if (typeof globalThis.DOMException === 'function') {
+  module.exports = globalThis.DOMException;
+} else {
+  module.exports = class DOMException extends Error {
+    constructor(message, name) {
+      super(message);
+      this.name = name || 'DOMException';
+    }
+  };
+}

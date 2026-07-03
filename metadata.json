@@ -1,0 +1,6 @@
+{
+  "name": "India Travel Guide & Monument Identifier",
+  "description": "Exploration portal for Indian tourist destinations with rich histories, interactive virtual tours, reviews, offline travel itineraries, and AI-powered monument identification from photo uploads.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
